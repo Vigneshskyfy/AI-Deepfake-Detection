@@ -9,27 +9,33 @@ from pathlib import Path
 from torchvision import models, transforms
 from skimage.feature import local_binary_pattern
 
+
 project_dir = Path(__file__).resolve().parent
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cpu")
 
-# Load EfficientNet
-model_path = project_dir / "models" / "deepfake_efficientnet_b0.pth"
+model = None
+classifier = None
 
-model = models.efficientnet_b0(weights=None)
-model.classifier[1] = nn.Linear(
-    model.classifier[1].in_features, 2
-)
+def load_models():
+    global model, classifier
 
-model.load_state_dict(
-    torch.load(model_path, map_location=device, weights_only=True)
-)
+    if model is None:
+        model_path = project_dir / "models" / "deepfake_efficientnet_b0.pth"
 
-model = model.to(device)
-model.eval()
+        model = models.efficientnet_b0(weights=None)
+        model.classifier[1] = nn.Linear(
+            model.classifier[1].in_features, 2
+        )
 
-# Load combined classifier
-classifier_path = project_dir / "models" / "combined_classifier.pkl"
-classifier = joblib.load(classifier_path)
+        model.load_state_dict(
+            torch.load(model_path, map_location=device, weights_only=True)
+        )
+
+        model.eval()
+
+    if classifier is None:
+        classifier_path = project_dir / "models" / "combined_classifier.pkl"
+        classifier = joblib.load(classifier_path)
 
 # Image preprocessing
 image_transform = transforms.Compose([
@@ -44,6 +50,8 @@ image_transform = transforms.Compose([
 
 
 def predict_video(video_path):
+
+    load_models()
 
     cap = cv2.VideoCapture(str(video_path))
 
