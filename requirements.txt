@@ -1,11 +1,10 @@
+
 Flask
 Werkzeug
-torch
-torchvision
 opencv-python-headless
-Pillow
 numpy
 scikit-image
 scikit-learn
 joblib
+onnxruntime
 gunicorn
