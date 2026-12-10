@@ -4,7 +4,6 @@ from werkzeug.utils import secure_filename
 from pathlib import Path
 import tempfile
 
-from predict_video import predict_video
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
@@ -214,6 +213,7 @@ def home():
 
                         video_path = Path(temp_dir) / filename
                         uploaded_file.save(video_path)
+                        from predict_video import predict_video
 
                         result = predict_video(video_path)
 
